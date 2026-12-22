@@ -63,6 +63,10 @@ export default class PainelBitaxePrefs extends ExtensionPreferences {
         });
         language.connect('notify::selected', () => settings.set_string('language', codes[language.selected]));
         appearance.add(language);
+
+        const animate = new Adw.SwitchRow({title: tr('prefsAnimate'), subtitle: tr('prefsAnimateHint')});
+        settings.bind('animate', animate, 'active', Gio.SettingsBindFlags.DEFAULT);
+        appearance.add(animate);
         page.add(appearance);
         return page;
     }

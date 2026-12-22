@@ -43,10 +43,12 @@ No Wayland, saia da sessão e entre de novo para o GNOME carregar a extensão.
   abre o AxeOS). "% do esperado" compara com o `expectedHashrate` do firmware.
 - Cores de alerta: ASIC a partir de 65 °C (amarelo) e 70 °C (vermelho); VRM, 85
   e 95 °C; hashrate abaixo de 90% (amarelo) e de 70% (vermelho) do esperado.
+- A ventoinha da barra gira enquanto houver Bitaxe online; dá para desligar em
+  Configurações, e ela segue a opção de animações do sistema.
 - Idiomas (`i18n.js`): português, inglês e espanhol. Segue o do sistema (inglês
   se não houver tradução) ou o escolhido em Configurações.
 - Histórico (`historico.js`): um ponto por minuto, últimas 24 h, em
-  `~/.cache/painel-bitaxe/historico.json`, gravado a cada 5 min.
+  `~/.cache/painel-bitaxe/historico.json`, gravado a cada 2 min.
 - Hashrate: média de 1 min (`hashRate_1m`); em firmwares sem esse campo, o atual.
 
 ## Desenvolvimento

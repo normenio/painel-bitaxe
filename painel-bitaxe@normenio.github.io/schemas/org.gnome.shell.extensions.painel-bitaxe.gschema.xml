@@ -21,6 +21,10 @@
       <default>'auto'</default>
       <summary>Idioma (auto = o do sistema)</summary>
     </key>
+    <key name="animate" type="b">
+      <default>true</default>
+      <summary>Girar a ventoinha da barra enquanto houver Bitaxe online</summary>
+    </key>
     <key name="devices" type="s">
       <default>'[]'</default>
       <summary>Bitaxes já encontradas (JSON: mac, ip e nome)</summary>

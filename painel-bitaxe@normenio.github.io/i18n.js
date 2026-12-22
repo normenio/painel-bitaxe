@@ -38,6 +38,8 @@ export const STRINGS = {
         prefsAppearance: 'Aparência',
         prefsLanguage: 'Idioma',
         prefsSystem: 'Idioma do sistema',
+        prefsAnimate: 'Girar a ventoinha na barra',
+        prefsAnimateHint: 'Para quando nenhuma Bitaxe está online',
     },
     en: {
         summary: 'Summary',
@@ -70,6 +72,8 @@ export const STRINGS = {
         prefsAppearance: 'Appearance',
         prefsLanguage: 'Language',
         prefsSystem: 'System language',
+        prefsAnimate: 'Spin the fan in the top bar',
+        prefsAnimateHint: 'Stops when no Bitaxe is online',
     },
     es: {
         summary: 'Resumen',
@@ -102,6 +106,8 @@ export const STRINGS = {
         prefsAppearance: 'Apariencia',
         prefsLanguage: 'Idioma',
         prefsSystem: 'Idioma del sistema',
+        prefsAnimate: 'Girar el ventilador en la barra',
+        prefsAnimateHint: 'Se detiene cuando no hay ninguna Bitaxe en línea',
     },
 };
 
