@@ -23,7 +23,7 @@
     </key>
     <key name="animate" type="b">
       <default>true</default>
-      <summary>Girar a ventoinha da barra enquanto houver Bitaxe online</summary>
+      <summary>Girar a hélice da barra enquanto houver Bitaxe online</summary>
     </key>
     <key name="devices" type="s">
       <default>'[]'</default>

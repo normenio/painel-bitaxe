@@ -132,19 +132,15 @@ class DeviceCard extends St.Button {
     }
 });
 
-// Ventoinha da barra: o aro fica parado e só as pás giram.
+// Hélice da barra, que gira em torno do próprio centro.
 const Fan = GObject.registerClass(
-class Fan extends St.Widget {
+class Fan extends St.Icon {
     constructor(dir) {
-        super({layout_manager: new Clutter.BinLayout(), y_align: Clutter.ActorAlign.CENTER});
-        const icon = name => new St.Icon({
-            gicon: Gio.icon_new_for_string(`${dir}/${name}-symbolic.svg`),
-            style_class: 'system-status-icon bitaxe-fan',
+        super({
+            gicon: Gio.icon_new_for_string(`${dir}/fan-symbolic.svg`),
+            style_class: 'system-status-icon',
         });
-        this._blades = icon('fan-blades');
-        this._blades.set_pivot_point(0.5, 0.5);
-        this.add_child(icon('fan-frame'));
-        this.add_child(this._blades);
+        this.set_pivot_point(0.5, 0.5);
         this._timerId = 0;
         this.connect('destroy', () => this.spin(false));
     }
@@ -156,8 +152,8 @@ class Fan extends St.Widget {
             return;
         if (on) {
             this._timerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, 80, () => {
-                if (this._blades.mapped)
-                    this._blades.rotation_angle_z = (this._blades.rotation_angle_z + 15) % 360;
+                if (this.mapped)
+                    this.rotation_angle_z = (this.rotation_angle_z + 15) % 360;
                 return GLib.SOURCE_CONTINUE;
             });
         } else {
@@ -448,8 +444,8 @@ class BitaxeIndicator extends PanelMenu.Button {
         const t = this._fleet.totals;
         const [count, hash, power] = [fmtCount(t), fmtHashrate(t.hashrate), fmtPower(t.power)];
         this._label.text = t.known ? `${count} • ${hash} • ${power}` : this._scanning ? tr('searchingShort') : '0';
-        // Gira enquanto houver Bitaxe online; respeita as animações do sistema.
-        this._fan.spin(t.online > 0 && this._settings.get_boolean('animate') && St.Settings.get().enable_animations);
+        // Gira enquanto houver Bitaxe online.
+        this._fan.spin(t.online > 0 && this._settings.get_boolean('animate'));
         this._renderInfo();
 
         const list = this._fleet.list;

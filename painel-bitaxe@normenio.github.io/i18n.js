@@ -38,7 +38,7 @@ export const STRINGS = {
         prefsAppearance: 'Aparência',
         prefsLanguage: 'Idioma',
         prefsSystem: 'Idioma do sistema',
-        prefsAnimate: 'Girar a ventoinha na barra',
+        prefsAnimate: 'Girar a hélice na barra',
         prefsAnimateHint: 'Para quando nenhuma Bitaxe está online',
     },
     en: {
@@ -106,7 +106,7 @@ export const STRINGS = {
         prefsAppearance: 'Apariencia',
         prefsLanguage: 'Idioma',
         prefsSystem: 'Idioma del sistema',
-        prefsAnimate: 'Girar el ventilador en la barra',
+        prefsAnimate: 'Girar la hélice en la barra',
         prefsAnimateHint: 'Se detiene cuando no hay ninguna Bitaxe en línea',
     },
 };
