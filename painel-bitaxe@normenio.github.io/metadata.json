@@ -1,0 +1,10 @@
+{
+  "uuid": "painel-bitaxe@normenio.github.io",
+  "name": "Painel Bitaxe",
+  "description": "Finds the Bitaxe miners on your local network by itself and shows how many there are, the total hashrate and the power draw in the top bar. The menu has 24 h charts, efficiency, temperatures and one card per Bitaxe. Available in English, Portuguese and Spanish.\n\nPrivacy: to find the miners, the extension periodically checks port 80 of each address on your local network and asks for the AxeOS information page. This can be turned off in the settings. Nothing is sent to the internet.\n\n---\n\nEncontra sozinha as Bitaxes da rede local e mostra na barra superior a quantidade, o hashrate total e o consumo de energia. O menu traz gráficos das últimas 24 h, eficiência, temperaturas e um cartão por Bitaxe. Em português, inglês e espanhol.\n\nPrivacidade: para encontrar as Bitaxes, a extensão testa de tempos em tempos a porta 80 de cada endereço da rede local e pede a página de informações do AxeOS. Isso pode ser desligado nas configurações. Nada é enviado para a internet.",
+  "shell-version": [
+    "46"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.painel-bitaxe",
+  "url": "https://github.com/normenio/painel-bitaxe"
+}
