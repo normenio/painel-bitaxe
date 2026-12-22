@@ -146,25 +146,31 @@ class Fan extends St.Icon {
             style_class: 'system-status-icon',
         });
         this.set_pivot_point(0.5, 0.5);
-        this._timerId = 0;
-        this.connect('destroy', () => this.spin(false));
+        this._timerId = null;
     }
 
     // Passos a 12 quadros por segundo, em vez de acompanhar a tela (60 ou mais),
     // para gastar pouco: a barra fica visível o tempo todo.
-    spin(on) {
-        if (on === this._timerId > 0)
+    start() {
+        if (this._timerId)
             return;
-        if (on) {
-            this._timerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, 80, () => {
-                if (this.mapped)
-                    this.rotation_angle_z = (this.rotation_angle_z + 15) % 360;
-                return GLib.SOURCE_CONTINUE;
-            });
-        } else {
-            GLib.source_remove(this._timerId);
-            this._timerId = 0;
+        this._timerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, 80, () => {
+            if (this.mapped)
+                this.rotation_angle_z = (this.rotation_angle_z + 15) % 360;
+            return GLib.SOURCE_CONTINUE;
+        });
+    }
+
+    stop() {
+        if (this._timerId) {
+            GLib.Source.remove(this._timerId);
+            this._timerId = null;
         }
+    }
+
+    destroy() {
+        this.stop();
+        super.destroy();
     }
 });
 
@@ -450,7 +456,10 @@ class BitaxeIndicator extends PanelMenu.Button {
         const [count, hash, power] = [fmtCount(t), fmtHashrate(t.hashrate), fmtPower(t.power)];
         this._label.text = t.known ? `${count} • ${hash} • ${power}` : this._scanning ? tr('searchingShort') : '0';
         // Gira enquanto houver Bitaxe online.
-        this._fan.spin(t.online > 0 && this._settings.get_boolean('animate'));
+        if (t.online > 0 && this._settings.get_boolean('animate'))
+            this._fan.start();
+        else
+            this._fan.stop();
         this._renderInfo();
 
         const list = this._fleet.list;
@@ -546,6 +555,7 @@ class BitaxeIndicator extends PanelMenu.Button {
         this._settingsIds.forEach(id => this._settings.disconnect(id));
         this._monitor.disconnect(this._monitorId);
         this.menu.disconnect(this._menuId);
+        this._fan.destroy();
         this._cards.forEach(card => card.destroy());
         this._cards.clear();
         super.destroy();
