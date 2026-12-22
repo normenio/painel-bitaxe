@@ -74,7 +74,7 @@ class DeviceCard extends St.Button {
             accessible_name: tr('forget'),
             child: new St.Icon({icon_name: 'user-trash-symbolic', icon_size: 14}),
         });
-        this._forget.connect('clicked', onForget);
+        this._forgetId = this._forget.connect('clicked', onForget);
         for (const w of [this._dot, this._name, this._ip, this._chip, this._forget])
             head.add_child(w);
         box.add_child(head);
@@ -129,6 +129,11 @@ class DeviceCard extends St.Button {
         this._vr.text = fmtTemp(i.vrTemp);
         colored(this._vr, level(i.vrTemp, 85, 95));
         this._chart.queue_repaint();
+    }
+
+    destroy() {
+        this._forget.disconnect(this._forgetId);
+        super.destroy();
     }
 });
 
@@ -305,7 +310,7 @@ class BitaxeIndicator extends PanelMenu.Button {
         });
         box.add_child(footer);
 
-        this.menu.connect('open-state-changed', (_m, open) => {
+        this._menuId = this.menu.connect('open-state-changed', (_m, open) => {
             if (open)
                 this._poll();
         });
@@ -540,6 +545,9 @@ class BitaxeIndicator extends PanelMenu.Button {
         this._timers = {};
         this._settingsIds.forEach(id => this._settings.disconnect(id));
         this._monitor.disconnect(this._monitorId);
+        this.menu.disconnect(this._menuId);
+        this._cards.forEach(card => card.destroy());
+        this._cards.clear();
         super.destroy();
     }
 });
