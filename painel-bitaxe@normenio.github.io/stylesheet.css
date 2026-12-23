@@ -35,3 +35,5 @@
 .bitaxe-footer { spacing: 6px; }
 .bitaxe-action { padding: 7px; border-radius: 99px; background-color: rgba(127, 127, 127, 0.12); }
 .bitaxe-action:hover, .bitaxe-action:focus { background-color: rgba(127, 127, 127, 0.35); }
+.bitaxe-fan { padding: 0; margin: 0; }
+.bitaxe-fan-box { margin: 0 4px; }

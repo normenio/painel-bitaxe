@@ -164,15 +164,22 @@ class DeviceCard extends St.Button {
     }
 });
 
-// Hélice da barra, que gira em torno do próprio centro.
+// Ventoinha da barra: o quadro fica parado e só as pás giram.
 const Fan = GObject.registerClass(
-class Fan extends St.Icon {
+class Fan extends St.Widget {
     constructor(dir) {
-        super({
-            gicon: Gio.icon_new_for_string(`${dir}/fan-symbolic.svg`),
-            style_class: 'system-status-icon',
-        });
-        this.set_pivot_point(0.5, 0.5);
+        super({style_class: 'bitaxe-fan-box', layout_manager: new Clutter.BinLayout(), y_align: Clutter.ActorAlign.CENTER});
+        const layer = name => {
+            const icon = new St.Icon({
+                gicon: Gio.icon_new_for_string(`${dir}/fan-${name}-symbolic.svg`),
+                style_class: 'system-status-icon bitaxe-fan',
+            });
+            this.add_child(icon);
+            return icon;
+        };
+        layer('frame');
+        this._blades = layer('blades');
+        this._blades.set_pivot_point(0.5, 0.5);
         this._timerId = null;
     }
 
@@ -183,7 +190,7 @@ class Fan extends St.Icon {
             return;
         this._timerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, 80, () => {
             if (this.mapped)
-                this.rotation_angle_z = (this.rotation_angle_z + 15) % 360;
+                this._blades.rotation_angle_z = (this._blades.rotation_angle_z + 15) % 360;
             return GLib.SOURCE_CONTINUE;
         });
     }
