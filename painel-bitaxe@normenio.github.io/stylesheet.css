@@ -21,6 +21,7 @@
 .bitaxe-device { text-align: left; }
 .bitaxe-device:hover, .bitaxe-device:focus { background-color: rgba(127, 127, 127, 0.22); }
 .bitaxe-device-box { spacing: 6px; }
+.bitaxe-card-top { spacing: 12px; }
 .bitaxe-dot { width: 8px; height: 8px; border-radius: 4px; }
 .bitaxe-name { font-weight: bold; }
 .bitaxe-chip { font-size: 0.8em; font-weight: bold; padding: 2px 8px; border-radius: 99px; }

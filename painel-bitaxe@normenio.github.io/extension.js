@@ -56,13 +56,40 @@ function makeChart(style_class, draw) {
     return area;
 }
 
+// Frente de mineradora dos cartões: caixa e grade fixas, com as pás girando no meio.
+const MinerFan = GObject.registerClass(
+class MinerFan extends St.Widget {
+    constructor(dir) {
+        super({layout_manager: new Clutter.BinLayout(), y_align: Clutter.ActorAlign.CENTER});
+        const layer = name => {
+            const icon = new St.Icon({gicon: Gio.icon_new_for_string(`${dir}/miner-${name}.svg`), icon_size: 56});
+            this.add_child(icon);
+            return icon;
+        };
+        layer('body');
+        this._blades = layer('blades');
+        this._blades.set_pivot_point(0.5, 67 / 118);    // centro das pás no desenho
+        layer('grille');
+    }
+
+    step(degrees) {
+        this._blades.rotation_angle_z = (this._blades.rotation_angle_z + degrees) % 360;
+    }
+});
+
 // Cartão de uma Bitaxe. O clique abre a página dela (AxeOS).
 const DeviceCard = GObject.registerClass(
 class DeviceCard extends St.Button {
-    constructor(mac, getPoints, onForget) {
+    constructor(mac, dir, getPoints, onForget) {
         super({style_class: 'bitaxe-card bitaxe-device', can_focus: true, x_expand: true});
         const box = vbox('bitaxe-device-box');
         this.set_child(box);
+        const top = new St.BoxLayout({style_class: 'bitaxe-card-top'});
+        this.fan = new MinerFan(dir);
+        top.add_child(this.fan);
+        const info = vbox('bitaxe-device-box', {y_align: Clutter.ActorAlign.CENTER});
+        top.add_child(info);
+        box.add_child(top);
 
         const head = new St.BoxLayout({style_class: 'bitaxe-row'});
         this._dot = new St.Widget({style_class: 'bitaxe-dot', y_align: Clutter.ActorAlign.CENTER});
@@ -77,17 +104,16 @@ class DeviceCard extends St.Button {
         this._forgetId = this._forget.connect('clicked', onForget);
         for (const w of [this._dot, this._name, this._ip, this._chip, this._forget])
             head.add_child(w);
-        box.add_child(head);
+        info.add_child(head);
 
-        this._body = vbox('bitaxe-device-box');
-        const main = new St.BoxLayout({style_class: 'bitaxe-row'});
+        const main = this._main = new St.BoxLayout({style_class: 'bitaxe-row'});
         this._hash = text('bitaxe-hash');
         main.add_child(this._hash);
         this._chart = makeChart('bitaxe-spark', a => drawLine(a, getPoints(), p => p.d[mac], TEAL));
         main.add_child(this._chart);
-        this._body.add_child(main);
+        info.add_child(main);
 
-        const minis = new St.BoxLayout({style_class: 'bitaxe-minis'});
+        const minis = this._minis = new St.BoxLayout({style_class: 'bitaxe-minis'});
         const mini = title => {
             const t = vbox('bitaxe-mini');
             const value = text('bitaxe-mini-value');
@@ -101,8 +127,7 @@ class DeviceCard extends St.Button {
         this._temp = mini('ASIC');
         this._vr = mini('VRM');
         minis.layout_manager.homogeneous = true;
-        this._body.add_child(minis);
-        box.add_child(this._body);
+        box.add_child(minis);
     }
 
     update(d) {
@@ -112,7 +137,9 @@ class DeviceCard extends St.Button {
         this._dot.style = `background-color: ${i ? GREEN : GRAY};`;
         this._name.text = d.name;
         this._ip.text = d.ip;
-        this._body.visible = !!i;
+        this.online = !!i;
+        this.fan.opacity = i ? 255 : 110;
+        this._main.visible = this._minis.visible = !!i;
         this._forget.visible = offline;
         const pct = i?.expected ? Math.round(i.hashrate / i.expected * 100) : null;
         const color = !i ? GRAY : pct >= 90 ? GREEN : pct >= 70 ? AMBER : RED;
@@ -178,6 +205,8 @@ const BitaxeIndicator = GObject.registerClass(
 class BitaxeIndicator extends PanelMenu.Button {
     constructor(ext, points = []) {
         super(0.0, 'Painel Bitaxe');
+        this._path = ext.path;
+        this._cardFansId = null;
         this._settings = ext.getSettings();
         this._session = newSession();
         this._cancellable = new Gio.Cancellable();
@@ -319,6 +348,7 @@ class BitaxeIndicator extends PanelMenu.Button {
         this._menuId = this.menu.connect('open-state-changed', (_m, open) => {
             if (open)
                 this._poll();
+            this._syncCardFans();
         });
     }
 
@@ -326,6 +356,24 @@ class BitaxeIndicator extends PanelMenu.Button {
         for (const [k, {button, scroll}] of Object.entries(this._pages)) {
             scroll.visible = k === key;
             button.style_class = `button bitaxe-tab${k === key ? ' bitaxe-tab-on' : ''}`;
+        }
+        this._syncCardFans();
+    }
+
+    // As ventoinhas dos cartões só giram enquanto a aba Bitaxes está à vista.
+    _syncCardFans() {
+        const on = this.menu.isOpen && this._pages.bitaxes?.scroll.visible && this._settings.get_boolean('animate');
+        if (on && !this._cardFansId) {
+            this._cardFansId = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, 80, () => {
+                for (const card of this._cards.values()) {
+                    if (card.online)
+                        card.fan.step(15);
+                }
+                return GLib.SOURCE_CONTINUE;
+            });
+        } else if (!on && this._cardFansId) {
+            GLib.Source.remove(this._cardFansId);
+            this._cardFansId = null;
         }
     }
 
@@ -460,6 +508,7 @@ class BitaxeIndicator extends PanelMenu.Button {
             this._fan.start();
         else
             this._fan.stop();
+        this._syncCardFans();
         this._renderInfo();
 
         const list = this._fleet.list;
@@ -533,7 +582,7 @@ class BitaxeIndicator extends PanelMenu.Button {
         list.forEach((d, i) => {
             let card = this._cards.get(d.mac);
             if (!card) {
-                card = new DeviceCard(d.mac, () => this._points, () => this._forget(d.mac));
+                card = new DeviceCard(d.mac, `${this._path}/icons`, () => this._points, () => this._forget(d.mac));
                 card.connect('clicked', () => {
                     this.menu.close();
                     Gio.AppInfo.launch_default_for_uri(`http://${card.ip}/`, global.create_app_launch_context(0, -1));
@@ -555,6 +604,10 @@ class BitaxeIndicator extends PanelMenu.Button {
         this._settingsIds.forEach(id => this._settings.disconnect(id));
         this._monitor.disconnect(this._monitorId);
         this.menu.disconnect(this._menuId);
+        if (this._cardFansId) {
+            GLib.Source.remove(this._cardFansId);
+            this._cardFansId = null;
+        }
         this._fan.destroy();
         this._cards.forEach(card => card.destroy());
         this._cards.clear();

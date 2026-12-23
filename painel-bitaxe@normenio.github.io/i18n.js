@@ -38,8 +38,8 @@ export const STRINGS = {
         prefsAppearance: 'Aparência',
         prefsLanguage: 'Idioma',
         prefsSystem: 'Idioma do sistema',
-        prefsAnimate: 'Girar a hélice na barra',
-        prefsAnimateHint: 'Para quando nenhuma Bitaxe está online',
+        prefsAnimate: 'Girar as hélices',
+        prefsAnimateHint: 'Na barra e nos cartões; ficam paradas quando a Bitaxe está offline',
     },
     en: {
         summary: 'Summary',
@@ -72,8 +72,8 @@ export const STRINGS = {
         prefsAppearance: 'Appearance',
         prefsLanguage: 'Language',
         prefsSystem: 'System language',
-        prefsAnimate: 'Spin the fan in the top bar',
-        prefsAnimateHint: 'Stops when no Bitaxe is online',
+        prefsAnimate: 'Spin the fans',
+        prefsAnimateHint: 'In the top bar and on the cards; they stop when the Bitaxe is offline',
     },
     es: {
         summary: 'Resumen',
@@ -106,8 +106,8 @@ export const STRINGS = {
         prefsAppearance: 'Apariencia',
         prefsLanguage: 'Idioma',
         prefsSystem: 'Idioma del sistema',
-        prefsAnimate: 'Girar la hélice en la barra',
-        prefsAnimateHint: 'Se detiene cuando no hay ninguna Bitaxe en línea',
+        prefsAnimate: 'Girar las hélices',
+        prefsAnimateHint: 'En la barra y en las tarjetas; se detienen cuando la Bitaxe no tiene conexión',
     },
 };
 

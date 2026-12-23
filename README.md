@@ -44,7 +44,8 @@ No Wayland, saia da sessão e entre de novo para o GNOME carregar a extensão.
 - Cores de alerta: ASIC a partir de 65 °C (amarelo) e 70 °C (vermelho); VRM, 85
   e 95 °C; hashrate abaixo de 90% (amarelo) e de 70% (vermelho) do esperado.
 - A hélice da barra gira enquanto houver Bitaxe online, mesmo com as animações do
-  sistema desligadas; dá para parar em Configurações.
+  sistema desligadas; dá para parar em Configurações. Nos cartões, a ventoinha
+  gira se a Bitaxe estiver online e fica parada e apagada se estiver offline.
 - Idiomas (`i18n.js`): português, inglês e espanhol. Segue o do sistema (inglês
   se não houver tradução) ou o escolhido em Configurações.
 - Histórico (`historico.js`): um ponto por minuto, últimas 24 h, em
