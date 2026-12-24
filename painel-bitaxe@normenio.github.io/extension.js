@@ -13,7 +13,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {Fleet, newSession, scan, fmtHashrate, fmtPower, fmtCount, fmtTemp, fmtEfficiency} from './bitaxe.js';
+import {Fleet, identify, newSession, scan, fmtHashrate, fmtPower, fmtCount, fmtTemp, fmtEfficiency} from './bitaxe.js';
 import {setLanguage, locale, tr} from './i18n.js';
 import {addPoint, validPoints, stats} from './historico.js';
 import {PALETTE, drawLine, drawDonut} from './graficos.js';
@@ -80,7 +80,7 @@ class MinerFan extends St.Widget {
 // Cartão de uma Bitaxe. O clique abre a página dela (AxeOS).
 const DeviceCard = GObject.registerClass(
 class DeviceCard extends St.Button {
-    constructor(mac, dir, getPoints, onForget) {
+    constructor(mac, dir, getPoints, onForget, onIdentify) {
         super({style_class: 'bitaxe-card bitaxe-device', can_focus: true, x_expand: true});
         const box = vbox('bitaxe-device-box');
         this.set_child(box);
@@ -102,7 +102,13 @@ class DeviceCard extends St.Button {
             child: new St.Icon({icon_name: 'user-trash-symbolic', icon_size: 14}),
         });
         this._forgetId = this._forget.connect('clicked', onForget);
-        for (const w of [this._dot, this._name, this._ip, this._chip, this._forget])
+        this.identify = new St.Button({
+            style_class: 'bitaxe-forget', can_focus: true, track_hover: true,
+            y_align: Clutter.ActorAlign.CENTER, accessible_name: tr('identify'),
+            child: new St.Icon({gicon: Gio.icon_new_for_string(`${dir}/identify-symbolic.svg`), icon_size: 14}),
+        });
+        this._identifyId = this.identify.connect('clicked', onIdentify);
+        for (const w of [this._dot, this._name, this._ip, this._chip, this.identify, this._forget])
             head.add_child(w);
         info.add_child(head);
 
@@ -141,6 +147,7 @@ class DeviceCard extends St.Button {
         this.fan.opacity = i ? 255 : 110;
         this._main.visible = this._minis.visible = !!i;
         this._forget.visible = offline;
+        this.identify.visible = !!i;
         const pct = i?.expected ? Math.round(i.hashrate / i.expected * 100) : null;
         const color = !i ? GRAY : pct >= 90 ? GREEN : pct >= 70 ? AMBER : RED;
         this._chip.visible = !i || pct !== null;
@@ -158,8 +165,14 @@ class DeviceCard extends St.Button {
         this._chart.queue_repaint();
     }
 
+    // Lâmpada acesa enquanto a tela da Bitaxe mostra "Hi!".
+    setIdentifying(on) {
+        this.identify.style_class = `bitaxe-forget${on ? ' bitaxe-identify-on' : ''}`;
+    }
+
     destroy() {
         this._forget.disconnect(this._forgetId);
+        this.identify.disconnect(this._identifyId);
         super.destroy();
     }
 });
@@ -227,6 +240,8 @@ class BitaxeIndicator extends PanelMenu.Button {
         this._polling = false;
         this._status = '';
         this._hint = '';
+        this._notice = '';
+        this._identifying = new Set();
 
         const box = new St.BoxLayout({style_class: 'panel-status-menu-box'});
         this._fan = new Fan(`${ext.path}/icons`);
@@ -322,13 +337,8 @@ class BitaxeIndicator extends PanelMenu.Button {
         const footer = new St.BoxLayout({style_class: 'bitaxe-footer'});
         this._info = text('bitaxe-dim', {x_expand: true});
         footer.add_child(this._info);
-        const action = (icon, title, fn) => {
-            const button = new St.Button({
-                style_class: 'bitaxe-action', can_focus: true, track_hover: true, accessible_name: title,
-                child: new St.Icon({icon_name: icon, icon_size: 16}),
-            });
-            button.connect('clicked', fn);
-            // Com o mouse ou o foco no ícone, o nome da ação ocupa o lugar da situação.
+        // Com o mouse ou o foco no ícone, o nome da ação ocupa o lugar da situação.
+        this._hintFor = (button, title) => {
             const sync = () => {
                 if (button.hover || button.has_key_focus())
                     this._hint = title;
@@ -339,6 +349,14 @@ class BitaxeIndicator extends PanelMenu.Button {
             button.connect('notify::hover', sync);
             button.connect('key-focus-in', sync);
             button.connect('key-focus-out', sync);
+        };
+        const action = (icon, title, fn) => {
+            const button = new St.Button({
+                style_class: 'bitaxe-action', can_focus: true, track_hover: true, accessible_name: title,
+                child: new St.Icon({icon_name: icon, icon_size: 16}),
+            });
+            button.connect('clicked', fn);
+            this._hintFor(button, title);
             footer.add_child(button);
             return button;
         };
@@ -506,6 +524,35 @@ class BitaxeIndicator extends PanelMenu.Button {
         this._render();
     }
 
+    async _identify(mac) {
+        const d = this._fleet.devices.get(mac);
+        // Um segundo pedido apagaria o aviso: espera a resposta do primeiro.
+        if (!d || this._identifying.has(mac))
+            return;
+        const cancellable = this._cancellable;
+        this._identifying.add(mac);
+        const result = await identify(this._session, d.ip, cancellable);
+        this._identifying.delete(mac);
+        if (cancellable.is_cancelled())
+            return;
+        const name = d.name;
+        this._notice = {
+            on: () => tr('identifyOn', {name}),
+            off: () => tr('identifyOff', {name}),
+            unsupported: () => tr('identifyUnsupported', {name}),
+            failed: () => tr('identifyFailed', {name}),
+        }[result]();
+        this._timer('notice', 6, () => {
+            this._notice = '';
+            this._renderInfo();
+        }, false);
+        if (result === 'on' || result === 'off') {
+            this._cards.get(mac)?.setIdentifying(result === 'on');
+            this._timer(`identify-${mac}`, result === 'on' ? 30 : 0, () => this._cards.get(mac)?.setIdentifying(false), false);
+        }
+        this._renderInfo();
+    }
+
     _render() {
         const t = this._fleet.totals;
         const [count, hash, power] = [fmtCount(t), fmtHashrate(t.hashrate), fmtPower(t.power)];
@@ -524,7 +571,7 @@ class BitaxeIndicator extends PanelMenu.Button {
     }
 
     _renderInfo() {
-        this._info.text = this._hint || (this._scanning ? tr('searching')
+        this._info.text = this._notice || this._hint || (this._scanning ? tr('searching')
             : this._fleet.devices.size ? this._status
                 : this._status && `${tr('noneFound')} ${this._status}`);
     }
@@ -589,7 +636,9 @@ class BitaxeIndicator extends PanelMenu.Button {
         list.forEach((d, i) => {
             let card = this._cards.get(d.mac);
             if (!card) {
-                card = new DeviceCard(d.mac, `${this._path}/icons`, () => this._points, () => this._forget(d.mac));
+                card = new DeviceCard(d.mac, `${this._path}/icons`, () => this._points,
+                    () => this._forget(d.mac), () => this._identify(d.mac));
+                this._hintFor(card.identify, tr('identify'));
                 card.connect('clicked', () => {
                     this.menu.close();
                     Gio.AppInfo.launch_default_for_uri(`http://${card.ip}/`, global.create_app_launch_context(0, -1));

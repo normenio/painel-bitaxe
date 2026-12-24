@@ -41,6 +41,8 @@ No Wayland, saia da sessão e entre de novo para o GNOME carregar a extensão.
 - Menu: **Resumo** (hashrate e consumo com gráfico, eficiência, Bitaxe mais
   quente e divisão do hashrate) e **Bitaxes** (um cartão por Bitaxe; o clique
   abre o AxeOS). "% do esperado" compara com o `expectedHashrate` do firmware.
+- Lâmpada no cartão: mostra "Hi!" na tela daquela Bitaxe por 30 s; clicar de novo
+  apaga. Usa `POST /api/system/identify`, que existe a partir do AxeOS 2.12.
 - Cores de alerta: ASIC a partir de 65 °C (amarelo) e 70 °C (vermelho); VRM, 85
   e 95 °C; hashrate abaixo de 90% (amarelo) e de 70% (vermelho) do esperado.
 - A ventoinha da barra gira enquanto houver Bitaxe online, mesmo com as animações do

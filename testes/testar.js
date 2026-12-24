@@ -47,6 +47,12 @@ eq('formatos', [B.fmtHashrate(841.8), B.fmtHashrate(13900), B.fmtPower(136.5), B
 eq('arredonda para a unidade seguinte', [B.fmtHashrate(999.6), B.fmtHashrate(999.4)], ['1,00 TH/s', '999 GH/s']);
 eq('eficiência e temperatura', [B.fmtEfficiency(277, 14500), B.fmtEfficiency(1, 0), B.fmtTemp(null)], ['19,1 J/TH', '—', '—']);
 
+eq('resposta do Identify', [
+    B.identifyResult(200, '{"message":"The device says \\"Hi!\\" for 30 seconds."}'),
+    B.identifyResult(200, '{"message":"The device no longer says \\"Hi!\\"."}'),
+    B.identifyResult(404, '{"error":"unknown route"}'), B.identifyResult(500, '')],
+['on', 'off', 'unsupported', 'failed']);
+
 const pick = (...a) => Object.values(I.pickLanguage(...a)).join(' ');
 eq('idioma do sistema', [pick('auto', ['pt_BR.UTF-8', 'pt_BR', 'pt', 'C']), pick('auto', ['es_AR', 'C']), pick('auto', ['fr_FR', 'fr', 'C'])],
     ['pt pt-BR', 'es es-AR', 'en en']);

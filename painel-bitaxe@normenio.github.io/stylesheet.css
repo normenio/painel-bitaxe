@@ -37,3 +37,4 @@
 .bitaxe-action:hover, .bitaxe-action:focus { background-color: rgba(127, 127, 127, 0.35); }
 .bitaxe-fan { padding: 0; margin: 0; }
 .bitaxe-fan-box { margin: 0 4px; }
+.bitaxe-identify-on { color: rgba(251, 191, 36, 1); background-color: rgba(251, 191, 36, 0.18); }

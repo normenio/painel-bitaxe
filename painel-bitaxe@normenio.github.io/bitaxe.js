@@ -105,6 +105,29 @@ export async function fetchInfo(session, ip, cancellable) {
     }
 }
 
+// Interpreta a resposta do "Identify": 'on', 'off', 'unsupported' ou 'failed'.
+export function identifyResult(status, body) {
+    if (status === 404 || status === 405)
+        return 'unsupported';
+    if (status !== 200)
+        return 'failed';
+    return /no longer/i.test(body) ? 'off' : 'on';
+}
+
+// Mostra "Hi!" na tela da Bitaxe por 30 s; chamar de novo apaga. Só existe a
+// partir do AxeOS 2.12.
+export async function identify(session, ip, cancellable) {
+    const msg = Soup.Message.new('POST', `http://${ip}/api/system/identify`);
+    msg.add_flags(Soup.MessageFlags.NO_REDIRECT);
+    msg.request_headers.append('Connection', 'close');
+    try {
+        const bytes = await session.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, cancellable);
+        return identifyResult(msg.get_status(), new TextDecoder().decode(bytes.get_data() ?? new Uint8Array()));
+    } catch {
+        return 'failed';
+    }
+}
+
 async function portOpen(client, ip, cancellable) {
     try {
         const conn = await client.connect_async(Gio.InetSocketAddress.new_from_string(ip, 80), cancellable);
