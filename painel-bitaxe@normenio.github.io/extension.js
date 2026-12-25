@@ -224,7 +224,7 @@ class Fan extends St.Widget {
 const BitaxeIndicator = GObject.registerClass(
 class BitaxeIndicator extends PanelMenu.Button {
     constructor(ext, points = []) {
-        super(0.0, 'Painel Bitaxe');
+        super(0.5, 'Painel Bitaxe');
         this._path = ext.path;
         this._cardFansId = null;
         this._settings = ext.getSettings();
